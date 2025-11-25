@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Overlay Chat</title>
+  <link rel="stylesheet" href="styles/overlay.css">
+</head>
+<body>
+  <div id="overlayContainer" class="overlay-container">
+    <!-- 배경 레이어 (투명도 적용) -->
+    <div id="overlayBackground" class="overlay-background"></div>
+    
+    <!-- 헤더 -->
+    <div class="overlay-header" id="overlayHeader">
+      <div class="overlay-header-info">
+        <span id="overlayChannelIcon">💬</span>
+        <span id="overlayChannelName">채널</span>
+        <span id="overlayMemberCount">👥 0</span>
+      </div>
+      <div class="overlay-header-controls">
+        <button id="closeOverlayBtn" class="overlay-btn" title="닫기">✕</button>
+      </div>
+    </div>
+
+    <!-- 메시지 영역 -->
+    <div class="overlay-messages" id="overlayMessages">
+      <!-- 메시지가 여기에 표시됩니다 -->
+    </div>
+
+    <!-- 입력 영역 -->
+    <div class="overlay-input-container" id="overlayInputContainer">
+      <input 
+        type="text" 
+        id="overlayInput" 
+        class="overlay-input" 
+        placeholder="메시지를 입력하세요... (Enter로 전송)"
+      >
+    </div>
+
+  </div>
+
+  <script src="js/overlay.js"></script>
+</body>
+</html>

@@ -1,0 +1,373 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  background: transparent;
+}
+
+body {
+  font-family: 'Segoe UI', 'Malgun Gothic', sans-serif;
+  overflow: hidden;
+  background: transparent;
+  -webkit-app-region: no-drag;
+}
+
+/* 배경 레이어 (투명도 적용) */
+.overlay-background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #1e1e1e;
+  opacity: 0.15;  /* 15% 고정 */
+  pointer-events: none;
+  z-index: -1;
+}
+
+.overlay-container {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  border: none;
+  overflow: hidden;
+  position: relative;
+}
+
+/* 헤더 */
+.overlay-header {
+  background: rgba(30, 30, 30, 0.15);  /* 배경과 유사한 연한 색 */
+  padding: 5px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: none;
+  cursor: move;
+  -webkit-app-region: drag;
+}
+
+.overlay-header-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;  /* 간격 감소 */
+  color: white;
+  font-size: 12px;  /* 글자 크기 감소 */
+  font-weight: 500;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.overlay-header-controls {
+  display: flex;
+  gap: 5px;
+  -webkit-app-region: no-drag;
+}
+
+.overlay-btn {
+  background: rgba(30, 30, 30, 0.2);  /* 배경색과 유사 */
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.8);
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+}
+
+.overlay-btn:hover {
+  background: rgba(30, 30, 30, 0.4);
+  color: rgba(255, 255, 255, 1);
+}
+
+/* 메시지 영역 */
+.overlay-messages {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;  /* 간격 줄임 */
+  background: transparent;  /* 투명 배경 */
+}
+
+.overlay-message {
+  display: flex;
+  gap: 10px;
+  animation: messageIn 0.3s ease;
+  background: transparent;  /* 배경 제거 */
+  padding: 4px 0;  /* 최소 패딩 */
+  border: none;  /* 테두리 제거 */
+}
+
+.overlay-message-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: none;  /* 테두리 제거 */
+}
+
+.overlay-message-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.overlay-message-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;  /* 간격 줄임 */
+}
+
+.overlay-message-author {
+  font-weight: bold;
+  color: #ffffff;
+  font-size: 14px;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);  /* 가독성 향상 */
+}
+
+.overlay-message-time {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.7);
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.overlay-message-text {
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 14px;
+  word-wrap: break-word;
+  line-height: 1.4;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);  /* 가독성 향상 */
+  background: transparent;  /* 배경 제거 */
+  padding: 0;  /* 패딩 제거 */
+  border: none;  /* 테두리 제거 */
+}
+
+/* 입력 영역 */
+.overlay-input-container {
+  padding: 6px 8px;
+  border-top: none;
+  display: flex;
+  gap: 6px;
+  background: rgba(30, 30, 30, 0.15);  /* 배경과 유사한 연한 색 */
+}
+
+.overlay-input {
+  flex: 1;
+  padding: 6px 10px;
+  background: rgba(30, 30, 30, 0.25);  /* 약간 더 진한 색 */
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  color: white;
+  font-size: 12px;
+  outline: none;
+  transition: all 0.3s;
+}
+
+.overlay-input:focus:not(:disabled) {
+  border-color: rgba(100, 149, 237, 0.6);
+  background: rgba(30, 30, 30, 0.35);
+}
+
+.overlay-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.overlay-input::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.overlay-send-btn {
+  background: rgba(100, 149, 237, 0.8);
+  color: white;
+  border: none;
+  padding: 6px 14px;  /* 크기 감소 */
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 12px;  /* 글자 크기 감소 */
+  transition: background 0.3s;
+}
+
+.overlay-send-btn:hover:not(:disabled) {
+  background: rgba(100, 149, 237, 1);
+}
+
+.overlay-send-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 설정 패널 */
+.settings-panel {
+  position: absolute;
+  top: 50px;
+  right: 10px;
+  width: 280px;
+  background: #282828;  /* 완전 불투명 */
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  padding: 20px;
+  z-index: 1000;
+}
+
+.settings-panel.hidden {
+  display: none;
+}
+
+.settings-panel h4 {
+  color: white;
+  margin-bottom: 20px;
+  font-size: 16px;
+}
+
+.setting-group {
+  margin-bottom: 20px;
+}
+
+.setting-group label {
+  display: block;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.slider {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.2);
+  outline: none;
+  -webkit-appearance: none;
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #6495ed;
+  cursor: pointer;
+}
+
+.slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #6495ed;
+  cursor: pointer;
+  border: none;
+}
+
+.setting-input {
+  width: 100%;
+  padding: 8px 12px;
+  background: rgba(60, 60, 60, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  color: white;
+  font-size: 14px;
+  outline: none;
+}
+
+.setting-hint {
+  margin-top: 5px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.btn-primary {
+  width: 100%;
+  background: rgba(73, 80, 87, 0.9);
+  color: white;
+  border: none;
+  padding: 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.btn-primary:hover {
+  background: rgba(52, 58, 64, 0.9);
+}
+
+/* 최소화 표시 */
+.minimized-indicator {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1e1e1e;  /* 완전 불투명 */
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  border-radius: 10px;
+}
+
+.minimized-indicator.hidden {
+  display: none;
+}
+
+/* 스크롤바 */
+.overlay-messages::-webkit-scrollbar {
+  width: 8px;
+}
+
+.overlay-messages::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+}
+
+.overlay-messages::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+}
+
+.overlay-messages::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* 애니메이션 */
+@keyframes messageIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 입력 활성화 효과 */
+.overlay-input.active {
+  border-color: #6495ed;
+  box-shadow: 0 0 0 2px rgba(100, 149, 237, 0.3);
+}
+
+/* 클릭 투과 모드 */
+body.click-through {
+  pointer-events: none;
+}
+
+body.click-through .overlay-container {
+  pointer-events: auto;
+}

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WOSB Chat - SDT-AD</title>
+  <link rel="stylesheet" href="styles/main.css">
+  <!-- Socket.IO Client -->
+  <script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+  <!-- Config -->
+  <script src="config.js"></script>
+</head>
+<body>
+  <!-- 로그인 화면 -->
+  <div id="loginScreen" class="screen active">
+    <div class="login-container">
+      <img src="assets/logo.png" alt="Logo" class="logo">
+      <h1>WOSB Chat</h1>
+      <div class="login-options">
+        <button id="discordLoginBtn" class="btn-discord">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515a.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0a12.64 12.64 0 0 0-.617-1.25a.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057a19.9 19.9 0 0 0 5.993 3.03a.078.078 0 0 0 .084-.028a14.09 14.09 0 0 0 1.226-1.994a.076.076 0 0 0-.041-.106a13.107 13.107 0 0 1-1.872-.892a.077.077 0 0 1-.008-.128a10.2 10.2 0 0 0 .372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127a12.299 12.299 0 0 1-1.873.892a.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028a19.839 19.839 0 0 0 6.002-3.03a.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419c0-1.333.956-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42c0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419c0-1.333.955-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42c0 1.333-.946 2.418-2.157 2.418z"/>
+          </svg>
+          Discord로 로그인
+        </button>
+      </div>
+      <p class="login-info">* Discord 로그인 시 채널 생성 및 관리 기능을 사용할 수 있습니다.</p>
+    </div>
+  </div>
+
+  <!-- 메인 화면 -->
+  <div id="mainScreen" class="screen">
+    <!-- 헤더 -->
+    <header class="header">
+      <div class="header-user-info">
+        <img id="headerAvatar" src="assets/logo.png" alt="Avatar" class="header-avatar">
+        <span class="header-label">닉네임:</span>
+        <span id="headerNickname" class="header-value">-</span>
+        <button id="editNicknameBtn" class="btn-edit-header">수정</button>
+      </div>
+      <div class="header-right">
+        <button id="logoutBtn" class="btn-logout">로그아웃</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- 로고 영역 -->
+      <section class="logo-section">
+        <img src="assets/logo.png" alt="Main Logo" class="main-logo">
+      </section>
+
+      <!-- 좌측: 채팅 채널 목록 -->
+      <section class="left-section">
+        <div class="channel-list-section card">
+          <h3>채팅 채널 목록</h3>
+          <div class="channel-controls">
+            <button id="createChannelBtn" class="btn-create">+ 채널 생성</button>
+          </div>
+          <div id="channelList" class="channel-list">
+            <!-- 채널 목록이 여기에 동적으로 추가됩니다 -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 우측 섹션 -->
+      <section class="right-section">
+        <!-- 우측 상단: 길드 모집 -->
+        <div class="clan-section card">
+          <h3>길드 모집</h3>
+          <div class="guild-controls">
+            <button id="createGuildBtn" class="btn-create">+ 길드 등록하기</button>
+          </div>
+          <div id="guildList" class="guild-list">
+            <!-- 길드 목록이 여기에 동적으로 추가됩니다 -->
+          </div>
+        </div>
+
+        <!-- 우측 하단: 정보 게시판 -->
+        <div class="notice-section card">
+          <h3>정보 게시판</h3>
+          <div class="notice-controls">
+            <button id="createNoticeBtn" class="btn-create">+ 글 작성</button>
+          </div>
+          <div class="notice-content" id="noticeList">
+            <!-- 게시글 목록이 여기에 동적으로 추가됩니다 -->
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 닉네임 수정 모달 -->
+  <div id="nicknameModal" class="modal">
+    <div class="modal-content">
+      <h3>닉네임 변경</h3>
+      <input type="text" id="newNickname" placeholder="새 닉네임 입력" maxlength="20" class="input-field">
+      <div class="modal-buttons">
+        <button id="saveNicknameBtn" class="btn-primary">저장</button>
+        <button id="cancelNicknameBtn" class="btn-secondary">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 채널 생성 모달 -->
+  <div id="createChannelModal" class="modal">
+    <div class="modal-content">
+      <h3>채널 생성</h3>
+      <input type="text" id="channelName" placeholder="채널 이름" class="input-field">
+      <input type="password" id="channelPassword" placeholder="비밀번호 (선택사항)" class="input-field">
+      <textarea id="channelDescription" placeholder="채널 설명" class="textarea-field"></textarea>
+      <div class="modal-buttons">
+        <button id="confirmCreateChannelBtn" class="btn-primary">생성</button>
+        <button id="cancelCreateChannelBtn" class="btn-secondary">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 채널 비밀번호 입력 모달 -->
+  <div id="channelPasswordModal" class="modal">
+    <div class="modal-content">
+      <h3>비밀번호 입력</h3>
+      <p>이 채널은 비밀번호로 보호되어 있습니다.</p>
+      <input type="password" id="channelPasswordInput" placeholder="비밀번호" class="input-field">
+      <div class="modal-buttons">
+        <button id="confirmPasswordBtn" class="btn-primary">확인</button>
+        <button id="cancelPasswordBtn" class="btn-secondary">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 채팅 창 -->
+  <div id="chatWindow" class="chat-window">
+    <div class="chat-header">
+      <div class="chat-header-info">
+        <span id="chatChannelIcon">💬</span>
+        <span id="chatChannelName">채널명</span>
+        <span id="chatMemberCount" class="chat-member-count">👥 0명</span>
+      </div>
+      <button id="closeChatBtn" class="btn-close-chat">✕</button>
+    </div>
+    <div class="chat-body">
+      <div id="chatMessages" class="chat-messages">
+        <!-- 메시지가 여기에 표시됩니다 -->
+      </div>
+      <div class="chat-input-area">
+        <input type="text" id="chatInput" placeholder="메시지를 입력하세요..." class="chat-input">
+        <button id="sendMessageBtn" class="btn-send">전송</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 길드 상세 모달 -->
+  <div id="guildDetailModal" class="modal">
+    <div class="modal-content modal-large">
+      <div class="modal-header">
+        <h3 id="guildDetailTitle">길드 정보</h3>
+        <button class="btn-modal-close" onclick="app.closeGuildDetailModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="guild-detail-layout">
+          <div class="guild-logo-section">
+            <img id="guildDetailLogo" src="assets/logo.png" alt="길드 로고" class="guild-detail-logo">
+          </div>
+          <div class="guild-info-section">
+            <div class="info-row">
+              <strong>길드명:</strong>
+              <span id="guildDetailName">-</span>
+            </div>
+            <div class="info-row">
+              <strong>길드장:</strong>
+              <span id="guildDetailOwner">-</span>
+            </div>
+            <div class="info-row">
+              <strong>멤버 수:</strong>
+              <span id="guildDetailMembers">-</span>
+            </div>
+            <div class="info-row">
+              <strong>게임:</strong>
+              <span id="guildDetailGame">-</span>
+            </div>
+            <div class="info-row">
+              <strong>모집 상태:</strong>
+              <span id="guildDetailStatus">-</span>
+            </div>
+          </div>
+        </div>
+        <div class="guild-description">
+          <strong>길드 소개:</strong>
+          <p id="guildDetailDescription">-</p>
+        </div>
+        <div class="guild-contact">
+          <strong>연락처:</strong>
+          <p id="guildDetailContact">-</p>
+        </div>
+        <div class="modal-actions" id="guildDetailActions">
+          <!-- 수정/삭제 버튼이 여기에 표시됩니다 -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 길드 등록/수정 모달 -->
+  <div id="guildFormModal" class="modal">
+    <div class="modal-content modal-large">
+      <h3 id="guildFormTitle">길드 등록</h3>
+      <div class="guild-form">
+        <div class="form-group">
+          <label>길드 로고</label>
+          <div class="logo-upload-area">
+            <img id="guildLogoPreview" src="assets/logo.png" alt="로고 미리보기" class="logo-preview">
+            <input type="file" id="guildLogoInput" accept="image/*" style="display: none;">
+            <button onclick="document.getElementById('guildLogoInput').click()" class="btn-secondary">로고 선택</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>길드명 *</label>
+          <input type="text" id="guildNameInput" class="input-field" placeholder="길드명을 입력하세요" maxlength="30">
+        </div>
+        <div class="form-group">
+          <label>게임 *</label>
+          <input type="text" id="guildGameInput" class="input-field" placeholder="게임명을 입력하세요">
+        </div>
+        <div class="form-group">
+          <label>멤버 수</label>
+          <input type="number" id="guildMembersInput" class="input-field" placeholder="현재 멤버 수" min="1">
+        </div>
+        <div class="form-group">
+          <label>모집 상태 *</label>
+          <select id="guildStatusInput" class="input-field">
+            <option value="모집중">모집중</option>
+            <option value="모집마감">모집마감</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>길드 소개 *</label>
+          <textarea id="guildDescInput" class="textarea-field" placeholder="길드를 소개해주세요" rows="4"></textarea>
+        </div>
+        <div class="form-group">
+          <label>연락처 (Discord ID 등)</label>
+          <input type="text" id="guildContactInput" class="input-field" placeholder="연락처를 입력하세요">
+        </div>
+      </div>
+      <div class="modal-buttons">
+        <button id="saveGuildBtn" class="btn-primary">등록</button>
+        <button id="cancelGuildFormBtn" class="btn-secondary">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 게시글 상세 모달 -->
+  <div id="noticeDetailModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="noticeDetailTitle">게시글 제목</h3>
+        <button class="btn-modal-close" onclick="app.closeNoticeDetailModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="notice-detail-meta">
+          <span id="noticeDetailAuthor">작성자</span>
+          <span id="noticeDetailDate">날짜</span>
+        </div>
+        <div class="notice-detail-content">
+          <p id="noticeDetailContent">내용</p>
+        </div>
+        <div class="modal-actions" id="noticeDetailActions">
+          <!-- 수정/삭제 버튼이 여기에 표시됩니다 -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 게시글 작성/수정 모달 -->
+  <div id="noticeFormModal" class="modal">
+    <div class="modal-content">
+      <h3 id="noticeFormTitle">게시글 작성</h3>
+      <div class="form-group">
+        <label>제목 *</label>
+        <input type="text" id="noticeTitleInput" class="input-field" placeholder="제목을 입력하세요" maxlength="100">
+      </div>
+      <div class="form-group">
+        <label>내용 *</label>
+        <textarea id="noticeContentInput" class="textarea-field" placeholder="내용을 입력하세요" rows="8"></textarea>
+      </div>
+      <div class="modal-buttons">
+        <button id="saveNoticeBtn" class="btn-primary">등록</button>
+        <button id="cancelNoticeFormBtn" class="btn-secondary">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
